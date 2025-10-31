@@ -1,0 +1,40 @@
+package com.test.stepdefs.api;
+
+import io.cucumber.java.en.When;
+import io.cucumber.datatable.DataTable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.*;
+import java.util.*;
+import java.util.regex.*;
+
+public class API_查詢所有玩家 {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private com.test.stepdefs.ScenarioContext scenarioContext;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @When("查詢所有玩家, call table:")
+    public void invoke(DataTable dataTable) throws Exception {
+        Map<String, String> row = dataTable.asMaps(String.class, String.class).get(0);
+
+        // GET request - use query parameters
+        MvcResult result = mockMvc.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .get("/api/players")
+                .param("page", row.get("page"))
+                .param("size", row.get("size"))
+        ).andReturn();
+
+        scenarioContext.setLastResponse(result);
+    }
+}

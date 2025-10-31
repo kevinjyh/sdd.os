@@ -1,0 +1,38 @@
+name: LongEntity
+english_name: LongEntity
+description: 測試用實體，ID 為 long 類型
+primary_key:
+  - id
+
+properties:
+  id:
+    type: long
+    description: Long 類型的 ID
+    required: true
+    examples: [1234567890123456789, 9876543210987654321]
+
+  description:
+    type: string
+    description: 描述
+    required: true
+    examples: ["這是一個長描述", "另一個描述"]
+
+  timestamp:
+    type: long
+    description: 時間戳記
+    required: true
+    examples: [1609459200000, 1640995200000]
+
+  price:
+    type: number
+    description: 價格
+    required: false
+    nullable: true
+    examples: [99.99, 199.99]
+
+  status:
+    type: string
+    description: 狀態
+    required: true
+    enum: ["ACTIVE", "INACTIVE", "PENDING"]
+    examples: ["ACTIVE", "INACTIVE", "PENDING"]

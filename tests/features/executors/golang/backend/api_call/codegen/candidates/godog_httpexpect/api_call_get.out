@@ -1,0 +1,61 @@
+package steps
+
+import (
+	"github.com/cucumber/godog"
+	"github.com/gavv/httpexpect/v2"
+)
+
+// Step_查詢所有玩家 wraps the step definition for "查詢所有玩家, call table:"
+type Step_查詢所有玩家 struct {
+	expect *httpexpect.Expect
+	ctx    *ScenarioContext
+}
+
+// NewStep_查詢所有玩家 creates a new instance of Step_查詢所有玩家
+func NewStep_查詢所有玩家(expect *httpexpect.Expect, ctx *ScenarioContext) *Step_查詢所有玩家 {
+	return &Step_查詢所有玩家{
+		expect: expect,
+		ctx:    ctx,
+	}
+}
+
+// Invoke executes the step "查詢所有玩家, call table:"
+func (s *Step_查詢所有玩家) Invoke(table *godog.Table) error {
+	if len(table.Rows) < 2 {
+		return nil
+	}
+
+	// Parse table headers and first data row
+	headers := make([]string, len(table.Rows[0].Cells))
+	for i, cell := range table.Rows[0].Cells {
+		headers[i] = cell.Value
+	}
+
+	row := make(map[string]string)
+	for i, cell := range table.Rows[1].Cells {
+		if i < len(headers) {
+			row[headers[i]] = cell.Value
+		}
+	}
+
+	// GET request - use query parameters
+	req := s.expect.GET("/api/players")
+	if val, ok := row["page"]; ok {
+		req = req.WithQuery("page", val)
+	}
+	if val, ok := row["size"]; ok {
+		req = req.WithQuery("size", val)
+	}
+
+	resp := req.Expect()
+
+	// Store response in scenario context
+	s.ctx.LastResponse = resp
+
+	return nil
+}
+
+// RegisterStep registers this step with the scenario context
+func (s *Step_查詢所有玩家) RegisterStep(sc *godog.ScenarioContext) {
+	sc.Step(`^查詢所有玩家, call table:$`, s.Invoke)
+}

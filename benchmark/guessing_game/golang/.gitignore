@@ -1,0 +1,6 @@
+src/cmd
+src/internal
+src/tmp
+src/tests/stepdefs/step*.go
+src/go.mod
+src/go.sum

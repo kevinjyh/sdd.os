@@ -1,0 +1,52 @@
+# Test Cases Registration Configuration File
+# This file defines the locations of test data for different executors
+# Supports package by feature test structure organization
+
+testcases:
+  # API Call Executor Test Cases
+  api_call:
+    description: "API call related test cases"
+    path: "tests/features/executors/java/backend/api_call/codegen/candidates/mockmvc_openapi_spec"
+    enabled: true
+    test_pattern: "*.json"
+
+  fastapi_api_call:
+    description: "FastAPI API call test cases"
+    path: "tests/features/executors/python/backend/api_call/codegen/candidates/fastapi_pytest"
+    enabled: true
+    test_pattern: "*.json"
+
+  # Golang API Call Executor Test Cases
+  golang_api_call:
+    description: "Golang API call related test cases using godog and httpexpect"
+    path: "tests/features/executors/golang/backend/api_call/codegen/candidates/godog_httpexpect"
+    enabled: true
+    test_pattern: "*.json"
+
+  # Entity Validation Executor Test Cases
+  validate:
+    description: "Entity validation related test cases"
+    path: "tests/features/executors/java/backend/validator/codegen/candidates/springjpa_pojo"
+    enabled: true
+    test_pattern: "*.json"
+
+  # Golang Entity Validation Executor Test Cases
+  golang_validator:
+    description: "Golang entity validator test cases using GORM"
+    path: "tests/features/executors/golang/backend/validator/codegen/candidates/gorm_struct"
+    enabled: true
+    test_pattern: "*.json"
+
+# Global Settings
+global_settings:
+  # Default test output root directory prefix
+  test_output_prefix: "test_output_"
+  
+  # Whether to clean up output directory after testing
+  cleanup_after_test: true
+  
+  # Test file encoding
+  file_encoding: "utf-8"
+  
+  # Expected output file extension
+  expected_output_extension: ".out"

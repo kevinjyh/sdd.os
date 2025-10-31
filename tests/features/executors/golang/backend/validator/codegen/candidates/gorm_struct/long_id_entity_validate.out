@@ -1,0 +1,132 @@
+package steps
+
+import (
+	"fmt"
+	"strconv"
+	"math"
+
+	"github.com/cucumber/godog"
+	"gorm.io/gorm"
+)
+
+// Step_存在一個LongEntity wraps the step definition for "存在一個LongEntity, with:"
+type Step_存在一個LongEntity struct {
+	db  *gorm.DB
+	ctx *ScenarioContext
+}
+
+// NewStep_存在一個LongEntity creates a new instance of Step_存在一個LongEntity
+func NewStep_存在一個LongEntity(db *gorm.DB, ctx *ScenarioContext) *Step_存在一個LongEntity {
+	return &Step_存在一個LongEntity{
+		db:  db,
+		ctx: ctx,
+	}
+}
+
+// LongEntity represents the entity structure
+type LongEntity struct {
+	Id int64 `gorm:"column:id"`
+	Description string `gorm:"column:description"`
+	Timestamp int64 `gorm:"column:timestamp"`
+	Price *float64 `gorm:"column:price"`
+	Status string `gorm:"column:status"`
+}
+
+func (LongEntity) TableName() string {
+	return "longentitys"
+}
+
+// Invoke executes the step "存在一個LongEntity, with:"
+func (s *Step_存在一個LongEntity) Invoke(table *godog.Table) error {
+	if len(table.Rows) < 2 {
+		return nil
+	}
+
+	// Parse table headers
+	headers := make([]string, len(table.Rows[0].Cells))
+	for i, cell := range table.Rows[0].Cells {
+		headers[i] = cell.Value
+	}
+
+	// Validate each row
+	for i := 1; i < len(table.Rows); i++ {
+		row := make(map[string]string)
+		for j, cell := range table.Rows[i].Cells {
+			if j < len(headers) {
+				row[headers[j]] = cell.Value
+			}
+		}
+
+		// Query entity from database
+		idStr, ok := row["id"]
+		if !ok {
+			return fmt.Errorf("DataTable must contain field: id")
+		}
+
+		id, err := strconv.ParseInt(idStr, 10, 64)
+		if err != nil {
+			return fmt.Errorf("Invalid ID format: %w", err)
+		}
+
+		var actual LongEntity
+		if err := s.db.First(&actual, id).Error; err != nil {
+			return fmt.Errorf("LongEntity with id=%v should exist: %w", id, err)
+		}
+
+		// Validate fields
+		if expected, ok := row["id"]; ok {
+			expectedVal, err := strconv.ParseInt(expected, 10, 64)
+			if err != nil {
+				return fmt.Errorf("Invalid id format: %w", err)
+			}
+			if expectedVal != actual.Id {
+				return fmt.Errorf("LongEntity.id mismatch: expected=%v, actual=%v", expectedVal, actual.Id)
+			}
+		}
+		if expected, ok := row["description"]; ok {
+			if expected != actual.Description {
+				return fmt.Errorf("LongEntity.description mismatch: expected=%v, actual=%v", expected, actual.Description)
+			}
+		}
+		if expected, ok := row["timestamp"]; ok {
+			expectedVal, err := strconv.ParseInt(expected, 10, 64)
+			if err != nil {
+				return fmt.Errorf("Invalid timestamp format: %w", err)
+			}
+			if expectedVal != actual.Timestamp {
+				return fmt.Errorf("LongEntity.timestamp mismatch: expected=%v, actual=%v", expectedVal, actual.Timestamp)
+			}
+		}
+		if expected, ok := row["price"]; ok {
+			if expected == "" {
+				if actual.Price != nil && *actual.Price != 0 {
+					return fmt.Errorf("LongEntity.price should be empty/zero")
+				}
+			} else {
+				expectedVal, err := strconv.ParseFloat(expected, 64)
+				if err != nil {
+					return fmt.Errorf("Invalid price format: %w", err)
+				}
+				if actual.Price == nil || math.Abs(expectedVal - *actual.Price) > 0.0001 {
+					actualVal := 0.0
+					if actual.Price != nil {
+						actualVal = *actual.Price
+					}
+					return fmt.Errorf("LongEntity.price mismatch: expected=%v, actual=%v", expectedVal, actualVal)
+				}
+			}
+		}
+		if expected, ok := row["status"]; ok {
+			if expected != actual.Status {
+				return fmt.Errorf("LongEntity.status mismatch: expected=%v, actual=%v", expected, actual.Status)
+			}
+		}
+	}
+
+	return nil
+}
+
+// RegisterStep registers this step with the scenario context
+func (s *Step_存在一個LongEntity) RegisterStep(sc *godog.ScenarioContext) {
+	sc.Step(`^存在一個LongEntity, with:$`, s.Invoke)
+}

@@ -1,0 +1,13 @@
+import pytest
+from fastapi.testclient import TestClient
+from app.main import app
+
+client = TestClient(app)
+
+def test_當使用者查詢帳號():
+    user_id = "123" # Example user ID
+    response = client.get(f"/api/users/{user_id}")
+    
+    assert response.status_code == 200
+    assert response.json()["id"] == user_id
+    assert "name" in response.json()

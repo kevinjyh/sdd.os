@@ -1,0 +1,32 @@
+name: StringEntity
+english_name: StringEntity
+description: 測試用實體，ID 為 string 類型
+primary_key:
+  - id
+
+properties:
+  id:
+    type: string
+    description: String 類型的 ID
+    required: true
+    examples: ["abc-123", "def-456"]
+
+  name:
+    type: string
+    description: 實體名稱
+    required: true
+    examples: ["測試名稱1", "測試名稱2"]
+
+  email:
+    type: string
+    description: 電子郵件
+    pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+    required: true
+    examples: ["test@example.com", "user@domain.org"]
+
+  age:
+    type: integer
+    description: 年齡
+    required: false
+    nullable: true
+    examples: [25, 30, 35]

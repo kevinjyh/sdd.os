@@ -1,0 +1,132 @@
+package steps
+
+import (
+	"fmt"
+	"strconv"
+	"math"
+
+	"github.com/cucumber/godog"
+	"gorm.io/gorm"
+)
+
+// Step_存在一個IntegerEntity wraps the step definition for "存在一個IntegerEntity, with:"
+type Step_存在一個IntegerEntity struct {
+	db  *gorm.DB
+	ctx *ScenarioContext
+}
+
+// NewStep_存在一個IntegerEntity creates a new instance of Step_存在一個IntegerEntity
+func NewStep_存在一個IntegerEntity(db *gorm.DB, ctx *ScenarioContext) *Step_存在一個IntegerEntity {
+	return &Step_存在一個IntegerEntity{
+		db:  db,
+		ctx: ctx,
+	}
+}
+
+// IntegerEntity represents the entity structure
+type IntegerEntity struct {
+	Id int `gorm:"column:id"`
+	Title string `gorm:"column:title"`
+	Score float64 `gorm:"column:score"`
+	Active bool `gorm:"column:active"`
+	Category *string `gorm:"column:category"`
+}
+
+func (IntegerEntity) TableName() string {
+	return "integerentitys"
+}
+
+// Invoke executes the step "存在一個IntegerEntity, with:"
+func (s *Step_存在一個IntegerEntity) Invoke(table *godog.Table) error {
+	if len(table.Rows) < 2 {
+		return nil
+	}
+
+	// Parse table headers
+	headers := make([]string, len(table.Rows[0].Cells))
+	for i, cell := range table.Rows[0].Cells {
+		headers[i] = cell.Value
+	}
+
+	// Validate each row
+	for i := 1; i < len(table.Rows); i++ {
+		row := make(map[string]string)
+		for j, cell := range table.Rows[i].Cells {
+			if j < len(headers) {
+				row[headers[j]] = cell.Value
+			}
+		}
+
+		// Query entity from database
+		idStr, ok := row["id"]
+		if !ok {
+			return fmt.Errorf("DataTable must contain field: id")
+		}
+
+		id, err := strconv.Atoi(idStr)
+		if err != nil {
+			return fmt.Errorf("Invalid ID format: %w", err)
+		}
+
+		var actual IntegerEntity
+		if err := s.db.First(&actual, id).Error; err != nil {
+			return fmt.Errorf("IntegerEntity with id=%v should exist: %w", id, err)
+		}
+
+		// Validate fields
+		if expected, ok := row["id"]; ok {
+			expectedVal, err := strconv.Atoi(expected)
+			if err != nil {
+				return fmt.Errorf("Invalid id format: %w", err)
+			}
+			if expectedVal != actual.Id {
+				return fmt.Errorf("IntegerEntity.id mismatch: expected=%v, actual=%v", expectedVal, actual.Id)
+			}
+		}
+		if expected, ok := row["title"]; ok {
+			if expected != actual.Title {
+				return fmt.Errorf("IntegerEntity.title mismatch: expected=%v, actual=%v", expected, actual.Title)
+			}
+		}
+		if expected, ok := row["score"]; ok {
+			expectedVal, err := strconv.ParseFloat(expected, 64)
+			if err != nil {
+				return fmt.Errorf("Invalid score format: %w", err)
+			}
+			if math.Abs(expectedVal - actual.Score) > 0.0001 {
+				return fmt.Errorf("IntegerEntity.score mismatch: expected=%v, actual=%v", expectedVal, actual.Score)
+			}
+		}
+		if expected, ok := row["active"]; ok {
+			expectedVal, err := strconv.ParseBool(expected)
+			if err != nil {
+				return fmt.Errorf("Invalid active format: %w", err)
+			}
+			if expectedVal != actual.Active {
+				return fmt.Errorf("IntegerEntity.active mismatch: expected=%v, actual=%v", expectedVal, actual.Active)
+			}
+		}
+		if expected, ok := row["category"]; ok {
+			if expected == "" {
+				if actual.Category != nil && *actual.Category != "" {
+					return fmt.Errorf("IntegerEntity.category should be empty/zero")
+				}
+			} else {
+				if actual.Category == nil || *actual.Category != expected {
+					actualVal := ""
+					if actual.Category != nil {
+						actualVal = *actual.Category
+					}
+					return fmt.Errorf("IntegerEntity.category mismatch: expected=%v, actual=%v", expected, actualVal)
+				}
+			}
+		}
+	}
+
+	return nil
+}
+
+// RegisterStep registers this step with the scenario context
+func (s *Step_存在一個IntegerEntity) RegisterStep(sc *godog.ScenarioContext) {
+	sc.Step(`^存在一個IntegerEntity, with:$`, s.Invoke)
+}

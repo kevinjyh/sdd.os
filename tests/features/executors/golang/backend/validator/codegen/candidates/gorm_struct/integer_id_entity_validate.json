@@ -1,0 +1,19 @@
+{
+  "description": "Integer ID Entity 測試案例",
+  "instruction": {
+    "text": "存在一個IntegerEntity, with:",
+    "instruction_def": {
+      "kind": "Entity validate",
+      "format": "^存在一(?P<entity>[\\u4e00-\\u9fffA-Za-z0-9_]+), with:$",
+      "executor_def": {
+        "plugin_python_path": "features.executors.golang.backend.validator.codegen.candidates.gorm_struct.executor"
+      }
+    }
+  },
+  "executor_kwargs": {
+    "module_name": "example.com/test",
+    "step_pkg_name": "steps",
+    "entity_specs_path": "tests/features/executors/golang/backend/validator/codegen/candidates/gorm_struct/entity_specs",
+    "test_root_path": "test_output"
+  }
+}

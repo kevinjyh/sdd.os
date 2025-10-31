@@ -1,0 +1,30 @@
+package {{ app_package }}.{{ step_package }};
+
+import io.cucumber.java.en.Then;
+import io.cucumber.datatable.DataTable;
+import org.springframework.beans.factory.annotation.Autowired;
+import static org.junit.jupiter.api.Assertions.*;
+import java.math.BigDecimal;
+import java.util.*;
+import java.lang.reflect.*;
+import {{ app_package }}.{{ repo_package }}.{{ entity_name }}Repository;
+import {{ app_package }}.{{ entity_package }}.{{ entity_name }};
+
+public class {{ class_name }} {
+    @Autowired
+    private {{ entity_name }}Repository repository;
+
+    @Then("{{ step_template }}")
+    public void validate(DataTable dataTable) throws Exception {
+        List<Map<String, String>> rows = dataTable.asMaps(String.class, String.class);
+
+        for (Map<String, String> row : rows) {
+            String id = Objects.requireNonNull(row.get("id"), "DataTable 必須包含欄位: id");
+            {{ id_conversion_code }}
+            {{ entity_name }} actual = {{ repository_findbyid_code }}
+                    .orElseThrow(() -> new AssertionError("{{ entity_name }} with id=" + id + " should exist"));
+
+{{ validation_code }}
+        }
+    }
+}

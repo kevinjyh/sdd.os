@@ -1,0 +1,21 @@
+{
+  "description": "Long ID Entity 測試案例",
+  "instruction": {
+    "text": "存在一個LongEntity, with:",
+    "instruction_def": {
+      "kind": "Entity validate",
+      "format": "^存在一(?P<entity>[\\u4e00-\\u9fffA-Za-z0-9_]+), with:$",
+      "executor_def": {
+        "plugin_python_path": "features.executors.java.backend.validator.codegen.candidates.springjpa_pojo.executor"
+      }
+    }
+  },
+  "executor_kwargs": {
+    "app_pkg_path": "com.test",
+    "repo_subpkg_path": "repository",
+    "entity_subpkg_path": "entity",
+    "stepdef_pkg_path": "stepdefs",
+    "entity_specs_path": "tests/features/executors/java/backend/validator/codegen/candidates/springjpa_pojo/entity_specs",
+    "test_root_path": "test_output"
+  }
+}

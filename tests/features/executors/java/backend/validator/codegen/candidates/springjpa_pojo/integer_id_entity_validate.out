@@ -1,0 +1,79 @@
+package com.test.stepdefs.then;
+
+import io.cucumber.java.en.Then;
+import io.cucumber.datatable.DataTable;
+import org.springframework.beans.factory.annotation.Autowired;
+import static org.junit.jupiter.api.Assertions.*;
+import java.math.BigDecimal;
+import java.util.*;
+import java.lang.reflect.*;
+import com.test.repository.IntegerEntityRepository;
+import com.test.entity.IntegerEntity;
+
+public class Then_存在一個IntegerEntity {
+    @Autowired
+    private IntegerEntityRepository repository;
+
+    @Then("存在一個IntegerEntity, with:")
+    public void validate(DataTable dataTable) throws Exception {
+        List<Map<String, String>> rows = dataTable.asMaps(String.class, String.class);
+
+        for (Map<String, String> row : rows) {
+            String id = Objects.requireNonNull(row.get("id"), "DataTable 必須包含欄位: id");
+            Integer idInt = Integer.parseInt(id);
+            IntegerEntity actual = repository.findById(idInt)
+                    .orElseThrow(() -> new AssertionError("IntegerEntity with id=" + id + " should exist"));
+
+            // === validate field: id ===
+            if (row.containsKey("id")) {
+                String expected = row.get("id");
+                Object v = actual.getId();
+                assertNotNull(v, "IntegerEntity.id should not be null");
+                int actualInt = (v instanceof Number) ? ((Number) v).intValue() : Integer.parseInt(String.valueOf(v));
+                int expectedInt = Integer.parseInt(expected);
+                assertEquals(expectedInt, actualInt, "IntegerEntity.id should match");
+            }
+            
+            // === validate field: title ===
+            if (row.containsKey("title")) {
+                String expected = row.get("title");
+                Object v = actual.getTitle();
+                assertNotNull(v, "IntegerEntity.title should not be null");
+                String actualStr = (v == null) ? null : String.valueOf(v);
+                assertEquals(expected, actualStr, "IntegerEntity.title should match");
+            }
+            
+            // === validate field: score ===
+            if (row.containsKey("score")) {
+                String expected = row.get("score");
+                Object v = actual.getScore();
+                assertNotNull(v, "IntegerEntity.score should not be null");
+                BigDecimal actualNum = new BigDecimal(String.valueOf(v));
+                BigDecimal expectedNum = new BigDecimal(expected);
+                assertEquals(0, expectedNum.compareTo(actualNum), "IntegerEntity.score should match");
+            }
+            
+            // === validate field: active ===
+            if (row.containsKey("active")) {
+                String expected = row.get("active");
+                Object v = actual.getActive();
+                assertNotNull(v, "IntegerEntity.active should not be null");
+                boolean actualBool = (v instanceof Boolean) ? ((Boolean) v).booleanValue() : Boolean.parseBoolean(String.valueOf(v));
+                boolean expectedBool = Boolean.parseBoolean(expected);
+                assertEquals(expectedBool, actualBool, "IntegerEntity.active should match");
+            }
+            
+            // === validate field: category ===
+            if (row.containsKey("category")) {
+                String expected = row.get("category");
+                Object v = actual.getCategory();
+                if (expected == null || expected.isEmpty()) {
+                    assertNull(v, "IntegerEntity.category should be null");
+                } else {
+                    String actualStr = (v instanceof Enum<?>) ? ((Enum<?>) v).name() : String.valueOf(v);
+                    assertEquals(expected, actualStr, "IntegerEntity.category should match");
+                }
+            }
+        }
+    }
+}

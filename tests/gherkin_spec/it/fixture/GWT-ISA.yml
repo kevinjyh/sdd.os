@@ -1,0 +1,30 @@
+instructions:
+  - name: API call
+    format: ^(?P<summary>.+?), call table:$
+    executor:
+      plugin_python_path: tests/gherkin_spec/it/fixture/mock_api_call_executor.py
+    constraints:
+      - the API's summary must be a valid summary of the API endpoint
+      - the DataTable's parameters must match the API's request parameters (URL parameters + body parameters)
+    example: |
+      玩家加入遊戲, call table:
+        | gameId | playerName |
+        | G99    | Sam        |
+    subpackage: api
+    situation: to invoke the API endpoint with the given parameters
+
+
+  - name: Entity validate
+    format: ^存在一(?P<entity>[\u4e00-\u9fffa-zA-Z]+), with:$
+    executor:
+      plugin_python_path: tests/gherkin_spec/it/fixture/mock_entity_validate_executor.py
+    constraints:
+      - <entity> must be a valid entity defined in a entity spec
+      - the entity's properties defined in the DataTable must match the entity spec
+      - All column headers in the DataTable must be valid schema structure paths (e.g., email.host), and these paths must fully correspond to the entity's schema. For example, if an entity has an email property, where email is an object with a host property, then to specify the host value, you cannot simply write `|host|` in the column header, but must provide the complete path `| email.host |`
+    example: |
+      存在一用戶, with:
+        | id | email.host | email.username | password | name.first | name.last |
+        | 1 | example.com | john-doe | 123456 | John | Doe |
+    situation: to validate the entity in the database with the given parameters to match the entity's properties
+    subpackage: then

@@ -1,0 +1,5 @@
+**/*.java
+# 重要的基礎建設檔案不要 ignore
+!CommonThen.java
+!CucumberSpringConfiguration.java
+!ScenarioContext.java

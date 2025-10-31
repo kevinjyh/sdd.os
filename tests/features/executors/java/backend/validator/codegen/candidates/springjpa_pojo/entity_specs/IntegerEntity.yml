@@ -1,0 +1,38 @@
+name: IntegerEntity
+english_name: IntegerEntity
+description: 測試用實體，ID 為 integer 類型
+primary_key:
+  - id
+
+properties:
+  id:
+    type: integer
+    description: Integer 類型的 ID
+    required: true
+    examples: [1, 2, 3, 100]
+
+  title:
+    type: string
+    description: 標題
+    required: true
+    examples: ["標題A", "標題B"]
+
+  score:
+    type: number
+    description: 分數
+    required: true
+    examples: [85.5, 92.3]
+
+  active:
+    type: boolean
+    description: 是否啟用
+    required: true
+    examples: [true, false]
+
+  category:
+    type: string
+    description: 分類
+    required: false
+    nullable: true
+    enum: ["A", "B", "C"]
+    examples: ["A", "B", "C"]

@@ -1,0 +1,68 @@
+package com.test.stepdefs.then;
+
+import io.cucumber.java.en.Then;
+import io.cucumber.datatable.DataTable;
+import org.springframework.beans.factory.annotation.Autowired;
+import static org.junit.jupiter.api.Assertions.*;
+import java.math.BigDecimal;
+import java.util.*;
+import java.lang.reflect.*;
+import com.test.repository.StringEntityRepository;
+import com.test.entity.StringEntity;
+
+public class Then_存在一個StringEntity {
+    @Autowired
+    private StringEntityRepository repository;
+
+    @Then("存在一個StringEntity, with:")
+    public void validate(DataTable dataTable) throws Exception {
+        List<Map<String, String>> rows = dataTable.asMaps(String.class, String.class);
+
+        for (Map<String, String> row : rows) {
+            String id = Objects.requireNonNull(row.get("id"), "DataTable 必須包含欄位: id");
+            // ID is string type, no conversion needed
+            StringEntity actual = repository.findById(id)
+                    .orElseThrow(() -> new AssertionError("StringEntity with id=" + id + " should exist"));
+
+            // === validate field: id ===
+            if (row.containsKey("id")) {
+                String expected = row.get("id");
+                Object v = actual.getId();
+                assertNotNull(v, "StringEntity.id should not be null");
+                String actualStr = (v == null) ? null : String.valueOf(v);
+                assertEquals(expected, actualStr, "StringEntity.id should match");
+            }
+            
+            // === validate field: name ===
+            if (row.containsKey("name")) {
+                String expected = row.get("name");
+                Object v = actual.getName();
+                assertNotNull(v, "StringEntity.name should not be null");
+                String actualStr = (v == null) ? null : String.valueOf(v);
+                assertEquals(expected, actualStr, "StringEntity.name should match");
+            }
+            
+            // === validate field: email ===
+            if (row.containsKey("email")) {
+                String expected = row.get("email");
+                Object v = actual.getEmail();
+                assertNotNull(v, "StringEntity.email should not be null");
+                String actualStr = (v == null) ? null : String.valueOf(v);
+                assertEquals(expected, actualStr, "StringEntity.email should match");
+            }
+            
+            // === validate field: age ===
+            if (row.containsKey("age")) {
+                String expected = row.get("age");
+                Object v = actual.getAge();
+                if (expected == null || expected.isEmpty()) {
+                    assertNull(v, "StringEntity.age should be null");
+                } else {
+                    int actualInt = (v instanceof Number) ? ((Number) v).intValue() : Integer.parseInt(String.valueOf(v));
+                    int expectedInt = Integer.parseInt(expected);
+                    assertEquals(expectedInt, actualInt, "StringEntity.age should match");
+                }
+            }
+        }
+    }
+}

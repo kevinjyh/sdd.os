@@ -1,0 +1,72 @@
+name: Bug report
+description: 回報 AI BDD CLI 工具的問題或錯誤
+title: "[BUG] "
+labels: ["bug"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感謝您回報問題！請詳細填寫以下資訊，幫助我們快速定位和修復問題。
+
+  - type: textarea
+    id: bug-description
+    attributes:
+      label: 問題描述
+      description: 簡潔清楚地描述您遇到的問題
+      placeholder: 例如：執行 bdd-cli 時出現錯誤...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction-steps
+    attributes:
+      label: 重現步驟
+      description: 詳細描述如何重現這個問題
+      placeholder: |
+        1. 執行命令 `bdd-cli ...`
+        2. 使用的 ISA 配置檔案：...
+        3. 預期的行為：...
+        4. 實際發生的情況：...
+    validations:
+      required: true
+
+  - type: textarea
+    id: error-output
+    attributes:
+      label: 錯誤輸出
+      description: 完整的錯誤訊息或 log 輸出
+      render: text
+      placeholder: 請貼上完整的錯誤訊息...
+    validations:
+      required: false
+
+  - type: textarea
+    id: configuration
+    attributes:
+      label: 相關配置
+      description: 相關的 ISA 配置、prompt 檔案或其他設定
+      render: yaml
+      placeholder: |
+        # ISA 配置檔案內容
+        # 或其他相關配置
+    validations:
+      required: false
+
+  - type: input
+    id: python-version
+    attributes:
+      label: Python 版本
+      description: 執行 `python --version` 的結果
+      placeholder: Python 3.12.0
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: 其他相關資訊
+      description: 任何其他有助於理解問題的資訊
+      placeholder: 例如：特定的專案結構、使用的 executor 類型等...
+    validations:
+      required: false

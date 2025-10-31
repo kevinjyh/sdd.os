@@ -1,0 +1,63 @@
+package steps
+
+import (
+	"github.com/cucumber/godog"
+	"github.com/gavv/httpexpect/v2"
+)
+
+// Step_更新玩家 wraps the step definition for "更新玩家, call table:"
+type Step_更新玩家 struct {
+	expect *httpexpect.Expect
+	ctx    *ScenarioContext
+}
+
+// NewStep_更新玩家 creates a new instance of Step_更新玩家
+func NewStep_更新玩家(expect *httpexpect.Expect, ctx *ScenarioContext) *Step_更新玩家 {
+	return &Step_更新玩家{
+		expect: expect,
+		ctx:    ctx,
+	}
+}
+
+// Invoke executes the step "更新玩家, call table:"
+func (s *Step_更新玩家) Invoke(table *godog.Table) error {
+	if len(table.Rows) < 2 {
+		return nil
+	}
+
+	// Parse table headers and first data row
+	headers := make([]string, len(table.Rows[0].Cells))
+	for i, cell := range table.Rows[0].Cells {
+		headers[i] = cell.Value
+	}
+
+	row := make(map[string]string)
+	for i, cell := range table.Rows[1].Cells {
+		if i < len(headers) {
+			row[headers[i]] = cell.Value
+		}
+	}
+
+	// PUT request - use request body
+	body := make(map[string]interface{})
+	if val, ok := row["name"]; ok {
+		body["name"] = val
+	}
+	if val, ok := row["email"]; ok {
+		body["email"] = val
+	}
+
+	resp := s.expect.PUT("/api/players/{id}").
+		WithJSON(body).
+		Expect()
+
+	// Store response in scenario context
+	s.ctx.LastResponse = resp
+
+	return nil
+}
+
+// RegisterStep registers this step with the scenario context
+func (s *Step_更新玩家) RegisterStep(sc *godog.ScenarioContext) {
+	sc.Step(`^更新玩家, call table:$`, s.Invoke)
+}

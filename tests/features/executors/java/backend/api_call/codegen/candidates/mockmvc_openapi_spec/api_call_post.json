@@ -1,0 +1,19 @@
+{
+  "description": "API Call 測試案例",
+  "instruction": {
+    "text": "創建玩家, call table:",
+    "instruction_def": {
+      "kind": "API call",
+      "format": "^(?P<summary>.+?), call table:$",
+      "executor_def": {
+       "plugin_python_path": "features.executors.java.backend.api_call.codegen.candidates.mockmvc_openapi.executor"
+      }
+    }
+  },
+  "executor_kwargs": {
+    "app_pkg_path": "com.test",
+    "stepdef_pkg_path": "stepdefs",
+    "api_yaml_path": "tests/features/executors/java/backend/api_call/codegen/candidates/mockmvc_openapi_spec/test_api.yml",
+    "test_root_path": "test_output"
+  }
+}

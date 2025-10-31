@@ -1,0 +1,58 @@
+policies:
+  filter:
+    rules:
+      - name : Process incomplete steps only
+        type : plugin
+        rule :
+          plugin_python_path: ../../../src/features/rules/java/should_process_step.py
+          output_dir: src/test/java
+          app_pkg_path: tw.waterballsa.bddworkshop
+          stepdef_pkg_path: stepdefs
+instructions:
+  - name: API call
+    format: ^(?P<summary>.+?), call table:$
+    step_type: API
+    executor:
+      type: gen_flow
+      executors:
+        - type: plugin # step class generator
+          plugin_python_path: ../../../src/features/executors/java/commons/step_class_generator.py
+          output_dir: src/test/java
+          app_pkg_path: tw.waterballsa.bddworkshop
+          stepdef_pkg_path: stepdefs
+          subpkg: api
+          step_type: API
+        - type: prompt_engineering # implementation
+          prompt_path: prompts/assembly/api-call-implementation.md
+          system_prompt: prompts/assembly/system-prompt.md
+          app_pkg_path: tw.waterballsa.bddworkshop
+          stepdef_pkg_path: stepdefs
+          subpkg: api
+    subpackage: api
+    situation: to invoke the API endpoint with the given parameters
+
+  - name: Entity validate
+    format: ^存在一個(?P<entity>[\u4e00-\u9fffa-zA-Z]+), with table:$
+    step_type: Then
+    executor:
+      type: gen_flow
+      executors:
+        - type: plugin # step class generator
+          plugin_python_path: ../../../src/features/executors/java/commons/step_class_generator.py
+          output_dir: src/test/java
+          app_pkg_path: tw.waterballsa.bddworkshop
+          stepdef_pkg_path: stepdefs
+          subpkg: then
+          step_type: Then
+        - type: prompt_engineering # implementation
+          prompt_path: prompts/assembly/entity-validate-implementation.md
+          system_prompt: prompts/assembly/system-prompt.md
+          app_pkg_path: tw.waterballsa.bddworkshop
+          stepdef_pkg_path: stepdefs
+          subpkg: then
+    constraints:
+      - <entity> must be a valid entity defined in a entity spec
+      - the entity's properties defined in the DataTable must match the entity spec
+      - All column headers in the DataTable must be valid schema structure paths (e.g., email.host), and these paths must fully correspond to the entity's schema. For example, if an entity has an email property, where email is an object with a host property, then to specify the host value, you cannot simply write `|host|` in the column header, but must provide the complete path `| email.host |`
+    subpackage: then
+    situation: to validate the entity in the database with the given parameters to match the entity's properties

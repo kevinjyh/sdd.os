@@ -1,0 +1,79 @@
+package {{ step_pkg_name }}
+
+import (
+	"github.com/cucumber/godog"
+	"github.com/gavv/httpexpect/v2"
+)
+
+// {{ struct_name }} wraps the step definition for "{{ step_template }}"
+type {{ struct_name }} struct {
+	expect *httpexpect.Expect
+	ctx    *ScenarioContext
+}
+
+// New{{ struct_name }} creates a new instance of {{ struct_name }}
+func New{{ struct_name }}(expect *httpexpect.Expect, ctx *ScenarioContext) *{{ struct_name }} {
+	return &{{ struct_name }}{
+		expect: expect,
+		ctx:    ctx,
+	}
+}
+
+// Invoke executes the step "{{ step_template }}"
+func (s *{{ struct_name }}) Invoke(table *godog.Table) error {
+	if len(table.Rows) < 2 {
+		return nil
+	}
+
+	// Parse table headers and first data row
+	headers := make([]string, len(table.Rows[0].Cells))
+	for i, cell := range table.Rows[0].Cells {
+		headers[i] = cell.Value
+	}
+
+	row := make(map[string]string)
+	for i, cell := range table.Rows[1].Cells {
+		if i < len(headers) {
+			row[headers[i]] = cell.Value
+		}
+	}
+
+{% if is_get_request %}
+	// GET request - use query parameters
+	req := s.expect.{{ http_method.upper() }}("{{ http_path }}")
+	{% for param in parameters %}
+	if val, ok := row["{{ param }}"]; ok {
+		req = req.WithQuery("{{ param }}", val)
+	}
+	{% endfor %}
+
+	resp := req.Expect()
+{% else %}
+	// {{ http_method }} request - use request body
+	body := make(map[string]interface{})
+	{% for param in parameters %}
+	if val, ok := row["{{ param }}"]; ok {
+		{% if '.' in param %}
+		// Handle nested field: {{ param }}
+		setNestedField(body, "{{ param }}", val)
+		{% else %}
+		body["{{ param }}"] = val
+		{% endif %}
+	}
+	{% endfor %}
+
+	resp := s.expect.{{ http_method.upper() }}("{{ http_path }}").
+		WithJSON(body).
+		Expect()
+{% endif %}
+
+	// Store response in scenario context
+	s.ctx.LastResponse = resp
+
+	return nil
+}
+
+// RegisterStep registers this step with the scenario context
+func (s *{{ struct_name }}) RegisterStep(sc *godog.ScenarioContext) {
+	sc.Step(`^{{ step_template }}$`, s.Invoke)
+}

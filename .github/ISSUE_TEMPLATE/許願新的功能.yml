@@ -1,0 +1,104 @@
+name: 許願新的功能
+description: 對 assembler / sdd 核心機制的功能建議
+title: "[FEATURE] "
+labels: ["enhancement", "feature-request"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感謝您提出功能建議！請詳細描述您希望新增或改進的功能。
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: 相關組件
+      description: 這個功能請求主要針對哪個核心組件？
+      options:
+        - Assembler 核心機制
+        - SDD (Specification Driven Development) 
+        - ISA (Instruction Set Architecture) 配置
+        - Gherkin Spec 處理
+        - Scheduler 排程邏輯
+        - Runner 執行機制
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: feature-description
+    attributes:
+      label: 功能描述
+      description: 詳細描述您希望的新功能
+      placeholder: 請清楚描述您希望新增或改進的功能...
+    validations:
+      required: true
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: 使用場景
+      description: 說明這個功能在什麼情況下會被使用
+      placeholder: |
+        例如：
+        - 當我想要...的時候
+        - 在...專案類型中需要...
+        - 為了解決...問題
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: 預期行為
+      description: 描述功能應該如何工作
+      placeholder: |
+        例如：
+        1. 用戶執行...命令
+        2. 系統應該...
+        3. 最終結果是...
+    validations:
+      required: true
+
+  - type: textarea
+    id: current-workaround
+    attributes:
+      label: 目前的替代方案
+      description: 您現在如何處理這個需求？有什麼不便之處？
+      placeholder: 目前我們使用...方式，但是...
+    validations:
+      required: false
+
+  - type: textarea
+    id: implementation-ideas
+    attributes:
+      label: 實作想法 (可選)
+      description: 如果您有任何實作上的想法或建議
+      placeholder: |
+        例如：
+        - 可以在 ISA 配置中新增...
+        - 或許可以擴展現有的...機制
+        - 參考...的實作方式
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: impact
+    attributes:
+      label: 影響範圍
+      description: 這個功能可能影響哪些方面？
+      options:
+        - label: 向後相容性
+        - label: 現有 ISA 配置格式
+        - label: Executor 介面
+        - label: 效能影響
+        - label: 新的依賴套件
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: 其他說明
+      description: 任何其他相關資訊、參考資料或例子
+      placeholder: 例如：相關的開源專案、文件連結、具體的配置例子等...
+    validations:
+      required: false

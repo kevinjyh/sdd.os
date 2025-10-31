@@ -1,0 +1,18 @@
+{
+  "description": "FastAPI GET API 測試案例",
+  "instruction": {
+    "text": "當使用者查詢帳號, call table:",
+    "instruction_def": {
+      "kind": "API call",
+      "format": "^(?P<summary>.+?), call table:$",
+      "executor_def": {
+        "plugin_python_path": "src.features.executors.python.backend.api_call.codegen.candidates.fastapi_pytest.executor"
+      }
+    }
+  },
+  "executor_kwargs": {
+    "app_module": "app.main",
+    "test_root_path": "test_output",
+    "api_spec_path": "tests/features/executors/python/backend/api_call/codegen/candidates/fastapi_pytest/api_spec.yml"
+  }
+}

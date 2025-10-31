@@ -1,0 +1,165 @@
+package {{ step_pkg_name }}
+
+import (
+	"fmt"
+	{% if id_info.needs_conversion or field_validations|selectattr('needs_conversion')|list %}
+	"strconv"
+	{% endif %}
+	{% if field_validations|selectattr('assert_type', 'equalto', 'InDelta')|list %}
+	"math"
+	{% endif %}
+
+	"github.com/cucumber/godog"
+	"gorm.io/gorm"
+)
+
+// {{ struct_name }} wraps the step definition for "{{ step_template }}"
+type {{ struct_name }} struct {
+	db  *gorm.DB
+	ctx *ScenarioContext
+}
+
+// New{{ struct_name }} creates a new instance of {{ struct_name }}
+func New{{ struct_name }}(db *gorm.DB, ctx *ScenarioContext) *{{ struct_name }} {
+	return &{{ struct_name }}{
+		db:  db,
+		ctx: ctx,
+	}
+}
+
+// {{ entity_name }} represents the entity structure
+type {{ entity_name }} struct {
+	{% for field in field_validations %}
+	{{ field.go_field_name }} {{ field.go_type }} `gorm:"column:{{ field.gorm_column }}"`
+	{% endfor %}
+}
+
+func ({{ entity_name }}) TableName() string {
+	return "{{ table_name }}"
+}
+
+// Invoke executes the step "{{ step_template }}"
+func (s *{{ struct_name }}) Invoke(table *godog.Table) error {
+	if len(table.Rows) < 2 {
+		return nil
+	}
+
+	// Parse table headers
+	headers := make([]string, len(table.Rows[0].Cells))
+	for i, cell := range table.Rows[0].Cells {
+		headers[i] = cell.Value
+	}
+
+	// Validate each row
+	for i := 1; i < len(table.Rows); i++ {
+		row := make(map[string]string)
+		for j, cell := range table.Rows[i].Cells {
+			if j < len(headers) {
+				row[headers[j]] = cell.Value
+			}
+		}
+
+		// Query entity from database
+		idStr, ok := row["{{ id_info.id_field }}"]
+		if !ok {
+			return fmt.Errorf("DataTable must contain field: {{ id_info.id_field }}")
+		}
+
+		{% if id_info.needs_conversion %}
+		id, err := {{ id_info.id_conversion }}
+		if err != nil {
+			return fmt.Errorf("Invalid ID format: %w", err)
+		}
+		{% else %}
+		id := idStr
+		{% endif %}
+
+		var actual {{ entity_name }}
+		{% if id_info.id_type == "string" %}
+		if err := s.db.Where("{{ id_info.gorm_column_name }} = ?", id).First(&actual).Error; err != nil {
+		{% else %}
+		if err := s.db.First(&actual, id).Error; err != nil {
+		{% endif %}
+			return fmt.Errorf("{{ entity_name }} with {{ id_info.id_field }}=%v should exist: %w", id, err)
+		}
+
+		// Validate fields
+		{% for field in field_validations %}
+		if expected, ok := row["{{ field.field_name }}"]; ok {
+			{% if field.nullable %}
+			if expected == "" {
+				{% if field.go_type.startswith("*") %}
+				if actual.{{ field.go_field_name }} != nil && *actual.{{ field.go_field_name }} != {% if "string" in field.go_type %}""{% elif "bool" in field.go_type %}false{% else %}0{% endif %} {
+					return fmt.Errorf("{{ entity_name }}.{{ field.field_name }} should be empty/zero")
+				}
+				{% else %}
+				if actual.{{ field.go_field_name }} != 0 {
+					return fmt.Errorf("{{ entity_name }}.{{ field.field_name }} should be empty/zero")
+				}
+				{% endif %}
+			} else {
+				{% if field.needs_conversion %}
+				expectedVal, err := {{ field.conversion }}
+				if err != nil {
+					return fmt.Errorf("Invalid {{ field.field_name }} format: %w", err)
+				}
+				{% if field.assert_type == "InDelta" %}
+				if actual.{{ field.go_field_name }} == nil || math.Abs(expectedVal - *actual.{{ field.go_field_name }}) > 0.0001 {
+					actualVal := 0.0
+					if actual.{{ field.go_field_name }} != nil {
+						actualVal = *actual.{{ field.go_field_name }}
+					}
+					return fmt.Errorf("{{ entity_name }}.{{ field.field_name }} mismatch: expected=%v, actual=%v", expectedVal, actualVal)
+				}
+				{% else %}
+				if actual.{{ field.go_field_name }} == nil || expectedVal != *actual.{{ field.go_field_name }} {
+					actualVal := {% if "int" in field.go_type %}0{% elif "bool" in field.go_type %}false{% elif "float" in field.go_type %}0.0{% endif %}
+
+					if actual.{{ field.go_field_name }} != nil {
+						actualVal = *actual.{{ field.go_field_name }}
+					}
+					return fmt.Errorf("{{ entity_name }}.{{ field.field_name }} mismatch: expected=%v, actual=%v", expectedVal, actualVal)
+				}
+				{% endif %}
+				{% else %}
+				if actual.{{ field.go_field_name }} == nil || *actual.{{ field.go_field_name }} != expected {
+					actualVal := ""
+					if actual.{{ field.go_field_name }} != nil {
+						actualVal = *actual.{{ field.go_field_name }}
+					}
+					return fmt.Errorf("{{ entity_name }}.{{ field.field_name }} mismatch: expected=%v, actual=%v", expected, actualVal)
+				}
+				{% endif %}
+			}
+			{% else %}
+			{% if field.needs_conversion %}
+			expectedVal, err := {{ field.conversion }}
+			if err != nil {
+				return fmt.Errorf("Invalid {{ field.field_name }} format: %w", err)
+			}
+			{% if field.assert_type == "InDelta" %}
+			if math.Abs(expectedVal - actual.{{ field.go_field_name }}) > 0.0001 {
+				return fmt.Errorf("{{ entity_name }}.{{ field.field_name }} mismatch: expected=%v, actual=%v", expectedVal, actual.{{ field.go_field_name }})
+			}
+			{% else %}
+			if expectedVal != actual.{{ field.go_field_name }} {
+				return fmt.Errorf("{{ entity_name }}.{{ field.field_name }} mismatch: expected=%v, actual=%v", expectedVal, actual.{{ field.go_field_name }})
+			}
+			{% endif %}
+			{% else %}
+			if expected != actual.{{ field.go_field_name }} {
+				return fmt.Errorf("{{ entity_name }}.{{ field.field_name }} mismatch: expected=%v, actual=%v", expected, actual.{{ field.go_field_name }})
+			}
+			{% endif %}
+			{% endif %}
+		}
+		{% endfor %}
+	}
+
+	return nil
+}
+
+// RegisterStep registers this step with the scenario context
+func (s *{{ struct_name }}) RegisterStep(sc *godog.ScenarioContext) {
+	sc.Step(`^{{ step_template }}$`, s.Invoke)
+}

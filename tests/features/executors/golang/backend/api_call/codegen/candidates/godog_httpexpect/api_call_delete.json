@@ -1,0 +1,19 @@
+{
+  "description": "API Call DELETE 測試案例",
+  "instruction": {
+    "text": "刪除玩家, call table:",
+    "instruction_def": {
+      "kind": "API call",
+      "format": "^(?P<summary>.+?), call table:$",
+      "executor_def": {
+       "plugin_python_path": "features.executors.golang.backend.api_call.codegen.candidates.godog_httpexpect.executor"
+      }
+    }
+  },
+  "executor_kwargs": {
+    "module_name": "example.com/test",
+    "step_pkg_name": "steps",
+    "api_yaml_path": "tests/features/executors/golang/backend/api_call/codegen/candidates/godog_httpexpect/test_api.yml",
+    "test_root_path": "test_output"
+  }
+}

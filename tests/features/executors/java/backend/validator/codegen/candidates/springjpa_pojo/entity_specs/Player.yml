@@ -1,0 +1,15 @@
+Player:
+  description: "測試玩家實體"
+  properties:
+    id:
+      type: string
+      description: "玩家ID"
+    name:
+      type: string
+      description: "玩家名稱"
+    level:
+      type: integer
+      description: "玩家等級"
+    score:
+      type: integer
+      description: "玩家分數"

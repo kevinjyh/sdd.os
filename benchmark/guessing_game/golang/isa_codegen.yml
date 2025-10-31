@@ -1,0 +1,20 @@
+instructions:
+  - name: API call
+    format: ^(?P<summary>.+?), call table:$
+    executor:
+      type: plugin
+      plugin_python_path: ../../../src/features/executors/golang/backend/api_call/codegen/candidates/godog_httpexpect/executor.py
+    subpackage: api
+    situation: to invoke the API endpoint with the given parameters
+
+  - name: Entity validate
+    format: ^存在一個(?P<entity>[\u4e00-\u9fffa-zA-Z]+), with table:$
+    executor:
+      type: plugin
+      plugin_python_path: ../../../src/features/executors/golang/backend/validator/codegen/candidates/gorm_struct/executor.py
+    constraints:
+      - <entity> must be a valid entity defined in a entity spec
+      - the entity's properties defined in the DataTable must match the entity spec
+      - All column headers in the DataTable must be valid schema structure paths (e.g., email.host), and these paths must fully correspond to the entity's schema. For example, if an entity has an email property, where email is an object with a host property, then to specify the host value, you cannot simply write `|host|` in the column header, but must provide the complete path `| email.host |`
+    subpackage: then
+    situation: to validate the entity in the database with the given parameters to match the entity's properties

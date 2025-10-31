@@ -1,0 +1,114 @@
+package steps
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/cucumber/godog"
+	"gorm.io/gorm"
+)
+
+// Step_存在一個StringEntity wraps the step definition for "存在一個StringEntity, with:"
+type Step_存在一個StringEntity struct {
+	db  *gorm.DB
+	ctx *ScenarioContext
+}
+
+// NewStep_存在一個StringEntity creates a new instance of Step_存在一個StringEntity
+func NewStep_存在一個StringEntity(db *gorm.DB, ctx *ScenarioContext) *Step_存在一個StringEntity {
+	return &Step_存在一個StringEntity{
+		db:  db,
+		ctx: ctx,
+	}
+}
+
+// StringEntity represents the entity structure
+type StringEntity struct {
+	Id string `gorm:"column:id"`
+	Name string `gorm:"column:name"`
+	Email string `gorm:"column:email"`
+	Age *int `gorm:"column:age"`
+}
+
+func (StringEntity) TableName() string {
+	return "stringentitys"
+}
+
+// Invoke executes the step "存在一個StringEntity, with:"
+func (s *Step_存在一個StringEntity) Invoke(table *godog.Table) error {
+	if len(table.Rows) < 2 {
+		return nil
+	}
+
+	// Parse table headers
+	headers := make([]string, len(table.Rows[0].Cells))
+	for i, cell := range table.Rows[0].Cells {
+		headers[i] = cell.Value
+	}
+
+	// Validate each row
+	for i := 1; i < len(table.Rows); i++ {
+		row := make(map[string]string)
+		for j, cell := range table.Rows[i].Cells {
+			if j < len(headers) {
+				row[headers[j]] = cell.Value
+			}
+		}
+
+		// Query entity from database
+		idStr, ok := row["id"]
+		if !ok {
+			return fmt.Errorf("DataTable must contain field: id")
+		}
+
+		id := idStr
+
+		var actual StringEntity
+		if err := s.db.Where("id = ?", id).First(&actual).Error; err != nil {
+			return fmt.Errorf("StringEntity with id=%v should exist: %w", id, err)
+		}
+
+		// Validate fields
+		if expected, ok := row["id"]; ok {
+			if expected != actual.Id {
+				return fmt.Errorf("StringEntity.id mismatch: expected=%v, actual=%v", expected, actual.Id)
+			}
+		}
+		if expected, ok := row["name"]; ok {
+			if expected != actual.Name {
+				return fmt.Errorf("StringEntity.name mismatch: expected=%v, actual=%v", expected, actual.Name)
+			}
+		}
+		if expected, ok := row["email"]; ok {
+			if expected != actual.Email {
+				return fmt.Errorf("StringEntity.email mismatch: expected=%v, actual=%v", expected, actual.Email)
+			}
+		}
+		if expected, ok := row["age"]; ok {
+			if expected == "" {
+				if actual.Age != nil && *actual.Age != 0 {
+					return fmt.Errorf("StringEntity.age should be empty/zero")
+				}
+			} else {
+				expectedVal, err := strconv.Atoi(expected)
+				if err != nil {
+					return fmt.Errorf("Invalid age format: %w", err)
+				}
+				if actual.Age == nil || expectedVal != *actual.Age {
+					actualVal := 0
+					if actual.Age != nil {
+						actualVal = *actual.Age
+					}
+					return fmt.Errorf("StringEntity.age mismatch: expected=%v, actual=%v", expectedVal, actualVal)
+				}
+			}
+		}
+	}
+
+	return nil
+}
+
+// RegisterStep registers this step with the scenario context
+func (s *Step_存在一個StringEntity) RegisterStep(sc *godog.ScenarioContext) {
+	sc.Step(`^存在一個StringEntity, with:$`, s.Invoke)
+}

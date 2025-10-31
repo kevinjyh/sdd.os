@@ -1,0 +1,46 @@
+name: 我要新的 Executor
+description: 請求新的 Executor 來生成特定類型的測試程式碼
+title: "[EXECUTOR] "
+labels: ["executor", "enhancement"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感謝您提出新 Executor 的需求！Executor 是負責根據 Gherkin 步驟生成測試程式碼的核心組件。
+        
+        現有的 Executor 範例可參考：
+        - `src/features/executors/java/backend/api_call/codegen/candidates/mockmvc_openapi/executor.py`
+        - `src/features/executors/java/backend/validator/codegen/candidates/springjpa_pojo/executor.py`
+
+  - type: dropdown
+    id: executor-category
+    attributes:
+      label: Executor 類別
+      description: 您需要的 Executor 屬於哪種指令類型？
+      options:
+        - 後端 API 調用
+        - 後端實體狀態驗證
+        - 網頁前端元件調用
+        - 網頁前端元件狀態驗證
+        - 其他指令類型
+    validations:
+      required: true
+
+  - type: input
+    id: target-language
+    attributes:
+      label: 目標程式語言
+      description: 需要生成哪種程式語言的程式？
+      placeholder: 例如：Java, Python, TypeScript, C#
+    validations:
+      required: true
+
+  - type: input
+    id: target-framework
+    attributes:
+      label: 目標測試框架
+      description: 使用什麼測試框架或技術棧？
+      placeholder: 例如：Spring Boot + MockMVC, FastAPI + pytest, NestJS + Jest
+    validations:
+      required: true
